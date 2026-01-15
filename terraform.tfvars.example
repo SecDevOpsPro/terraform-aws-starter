@@ -1,0 +1,71 @@
+# Example Terraform Variables
+# Copy this file to terraform.tfvars and customize the values
+
+# General Settings
+aws_region   = "us-east-1"
+project_name = "my-project"
+environment  = "dev"
+
+# VPC Configuration
+vpc_cidr            = "10.0.0.0/16"
+availability_zones  = ["us-east-1a", "us-east-1b"]
+public_subnets      = ["10.0.1.0/24", "10.0.2.0/24"]
+private_subnets     = ["10.0.11.0/24", "10.0.12.0/24"]
+enable_nat_gateway  = true
+enable_vpn_gateway  = false
+enable_vpc_flow_logs = true
+
+# EKS Configuration (set create_eks = true to enable)
+create_eks                  = false
+eks_cluster_version         = "1.28"
+eks_endpoint_private_access = true
+eks_endpoint_public_access  = true
+eks_enable_irsa             = true
+
+eks_node_groups = {
+  general = {
+    instance_types = ["t3.medium"]
+    min_size       = 2
+    max_size       = 10
+    desired_size   = 3
+    capacity_type  = "ON_DEMAND"
+    disk_size      = 20
+  }
+}
+
+# RDS Configuration (set create_rds = true to enable)
+create_rds                  = false
+rds_engine                  = "postgres"
+rds_engine_version          = "15.4"
+rds_instance_class          = "db.t3.small"
+rds_database_name           = "mydb"
+rds_username                = "admin"
+# rds_password              = "CHANGE_ME_SECURE_PASSWORD"  # Set via TF_VAR_rds_password or AWS Secrets Manager
+rds_multi_az                = true
+rds_storage_encrypted       = true
+rds_backup_retention_period = 7
+
+# S3 Configuration (set create_s3 = true to enable)
+create_s3              = false
+s3_versioning_enabled  = true
+s3_logging_enabled     = true
+
+s3_lifecycle_rules = [
+  {
+    id      = "transition-to-ia"
+    enabled = true
+    transitions = [
+      {
+        days          = 90
+        storage_class = "STANDARD_IA"
+      }
+    ]
+  },
+  {
+    id      = "expire-old-versions"
+    enabled = true
+    noncurrent_version_expiration = {
+      days = 90
+    }
+  }
+]
